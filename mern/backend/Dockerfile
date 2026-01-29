@@ -1,14 +1,21 @@
-FROM node:18.9.1
+# Use lightweight Node image
+FROM node:18-alpine
 
+# Set working directory
 WORKDIR /app
 
-COPY package.json .
+# Copy only dependency files first (better cache)
+COPY package.json package-lock.json ./
 
-RUN npm install
+# Install only production dependencies
+RUN npm ci --only=production
 
+# Copy application source code (includes db/, routes/, server.js)
 COPY . .
 
+# Expose backend port
 EXPOSE 5050
 
-CMD ["npm", "start"]
+# Start backend directly
+CMD ["node", "server.js"]
 
